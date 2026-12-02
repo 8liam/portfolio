@@ -1,12 +1,14 @@
 import { CONTRIBUTIONS_CONFIG as config } from "./contributions.config";
 import { contributionsResponseSchema } from "./contributions.schema";
+import { startOfZonedDay, toZoned } from "@/src/utils/zoned-date";
+import { ZONED_DATE_CONFIG } from "@/src/utils/zoned-date.config";
 import type {
   ContributionCalendar,
   ContributionDay,
   ContributionWeek,
 } from "./contributions.types";
 
-const MS_PER_DAY = 86_400_000;
+const MS_PER_DAY = ZONED_DATE_CONFIG.msPerDay;
 
 const toIsoDate = (date: Date): string => date.toISOString().slice(0, 10);
 
@@ -14,7 +16,7 @@ const toIsoDate = (date: Date): string => date.toISOString().slice(0, 10);
 export function emptyCalendar(now: Date): ContributionCalendar {
   const days: ContributionDay[] = [];
   for (let i = config.windowDays - 1; i >= 0; i--) {
-    const date = new Date(now.getTime() - i * MS_PER_DAY);
+    const date = toZoned(new Date(now.getTime() - i * MS_PER_DAY));
     days.push({ date: toIsoDate(date), count: 0, weekday: date.getUTCDay() });
   }
   const weeks: ContributionDay[][] = [];
@@ -35,7 +37,9 @@ export async function getContributionCalendar(
     return emptyCalendar(now);
   }
 
-  const from = new Date(now.getTime() - config.windowDays * MS_PER_DAY);
+  const from = startOfZonedDay(
+    new Date(now.getTime() - (config.windowDays - 1) * MS_PER_DAY),
+  );
 
   try {
     const response = await fetch(config.endpoint, {
