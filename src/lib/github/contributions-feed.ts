@@ -1,8 +1,11 @@
+import { startOfZonedDay } from "@/src/utils/zoned-date";
+import { ZONED_DATE_CONFIG } from "@/src/utils/zoned-date.config";
+
 import { CONTRIBUTIONS_FEED_CONFIG as config } from "./contributions-feed.config";
 import { feedResponseSchema } from "./contributions-feed.schema";
 import type { ContributionsFeed } from "./contributions-feed.types";
 
-const MS_PER_DAY = 86_400_000;
+const MS_PER_DAY = ZONED_DATE_CONFIG.msPerDay;
 
 export type FeedResult =
   | { ok: true; feed: ContributionsFeed }
@@ -23,7 +26,9 @@ export async function fetchContributionsFeed(
     return { ok: false, status: 500, error: config.errors.config };
   }
 
-  const from = new Date(now.getTime() - weeks * config.daysPerWeek * MS_PER_DAY);
+  const from = startOfZonedDay(
+    new Date(now.getTime() - weeks * config.daysPerWeek * MS_PER_DAY),
+  );
   const upstreamFailure: FeedResult = {
     ok: false,
     status: 502,
