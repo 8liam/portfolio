@@ -1,11 +1,6 @@
 export const PROFILE_DOCK_CONFIG = {
   name: "Liam Grant",
   handle: "@8liam",
-  portrait: {
-    src: "/headshot-halftone.png",
-    alt: "Halftone portrait of Liam Grant",
-    size: 44,
-  },
   navLabel: "Liam Grant on the web",
   linkTarget: "_blank",
   linkRel: "noopener noreferrer",
@@ -26,8 +21,7 @@ export const PROFILE_DOCK_CONFIG = {
     },
   ],
   className: {
-    nav: "fixed bottom-5 left-1/2 z-10 flex w-[calc(100vw-2.5rem)] max-w-sm -translate-x-1/2 items-center gap-3.5 sm:w-auto sm:max-w-none rounded-full border border-white/15 bg-white/[0.07] py-2 pl-2 pr-2.5 text-[#f4f4f4] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(255,255,255,0.06),inset_0_0_14px_rgba(255,255,255,0.05),0_14px_40px_rgba(0,0,0,0.45)] backdrop-blur-[22px] backdrop-saturate-[1.8]",
-    portrait: "block size-11 rounded-full object-cover",
+    nav: "fixed bottom-5 left-1/2 z-10 flex w-[calc(100vw-2.5rem)] max-w-sm -translate-x-1/2 items-center gap-3.5 sm:w-auto sm:max-w-none rounded-full border border-white/15 bg-white/[0.07] py-2 pl-5 pr-2.5 text-[#f4f4f4] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(255,255,255,0.06),inset_0_0_14px_rgba(255,255,255,0.05),0_14px_40px_rgba(0,0,0,0.45)] backdrop-blur-[22px] backdrop-saturate-[1.8]",
     identity: "flex flex-1 flex-col whitespace-nowrap pr-1 leading-tight",
     name: "text-sm font-semibold",
     handle: "text-xs text-white/60",

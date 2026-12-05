@@ -8,7 +8,7 @@ export const COMMIT_GRID_CONFIG = {
   daysPerWeek: 7,
   ring: {
     /** empty space around the outer track, as a share of the half-size */
-    marginRatio: 0.04,
+    marginRatio: 0.12,
     /** space between cells, as a share of track height */
     gapRatio: 0.1,
     minGapPx: 2,
