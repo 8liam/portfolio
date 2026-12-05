@@ -17,6 +17,20 @@ export const COMMIT_GRID_CONFIG = {
     /** floor for the week count used to size tracks, keeps the maths stable */
     minWeeks: 32,
   },
+  centre: {
+    dateLocale: "en-AU",
+    dateFormat: { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" },
+    countLabel: (count: number): string =>
+      count === 1 ? "contribution" : "contributions",
+    textColor: "#ededed",
+    mutedColor: "#8c8c8c",
+    /** font sizes as a share of the portrait radius */
+    countRatio: 0.55,
+    dateRatio: 0.15,
+    labelRatio: 0.11,
+    minFontPx: 9,
+    lineGapRatio: 0.12,
+  },
   photo: {
     src: "/headshot-halftone.png",
     /** gap between photo edge and inner track, as a share of the inner radius */

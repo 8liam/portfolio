@@ -30,6 +30,7 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     const lastDay = calendar.weeks[lastWeek]?.at(-1)?.weekday ?? 0;
     const built: DrawCell[] = calendar.weeks.flatMap((week, weekIndex) =>
       week.map((day) => ({
+        date: day.date,
         week: weekIndex,
         weekday: day.weekday,
         level: levelFor(day.count, cuts),
@@ -43,6 +44,7 @@ export function CommitGrid({ calendar }: CommitGridProps) {
       Array.from({ length: config.daysPerWeek }, (_, weekday) => weekday)
         .filter((weekday) => !realKeys.has(cellKey(weekIndex, weekday)))
         .map((weekday) => ({
+          date: "",
           week: weekIndex,
           weekday,
           level: 0,

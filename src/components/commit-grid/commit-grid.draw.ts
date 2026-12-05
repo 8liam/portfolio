@@ -13,6 +13,8 @@ export const hexToRgb = (hex: string): Rgb => [
 const LEVEL_RGB: readonly Rgb[] = config.palette.levels.map(hexToRgb);
 
 export type DrawCell = {
+  /** ISO date, empty for padding cells that fall outside the window */
+  date: string;
   week: number;
   weekday: number;
   level: number;
@@ -90,6 +92,17 @@ export function drawGrid(
     ctx.restore();
   }
 
+  const focus = numbers.reduce<CellNumber | null>(
+    (best, n) => (best === null || n.progress > best.progress ? n : best),
+    null,
+  );
+  if (photo !== null && focus !== null && focus.progress > 0) {
+    const cell = cells.find(
+      (c) => c.week === focus.week && c.weekday === focus.weekday,
+    );
+    if (cell !== undefined) drawCentreDetail(ctx, layout, cell, focus.progress, fontFamily);
+  }
+
   if (numbers.length === 0) return;
   const fontPx = Math.round(
     Math.min(
@@ -119,4 +132,53 @@ export function drawGrid(
     ctx.fillText(String(cell.count), 0, 0);
     ctx.restore();
   }
+}
+
+const formatDay = (date: string): string =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString(
+    config.centre.dateLocale,
+    config.centre.dateFormat,
+  );
+
+/** replaces the portrait with the hovered day's date and count, faded in by `mix` */
+function drawCentreDetail(
+  ctx: CanvasRenderingContext2D,
+  layout: RingLayout,
+  cell: DrawCell,
+  mix: number,
+  fontFamily: string,
+): void {
+  const { cx, cy, innerRadius } = layout;
+  const radius = innerRadius * (1 - config.photo.gapRatio);
+  const px = (ratio: number): number =>
+    Math.max(config.centre.minFontPx, Math.round(radius * ratio));
+  const countPx = px(config.centre.countRatio);
+  const datePx = px(config.centre.dateRatio);
+  const labelPx = px(config.centre.labelRatio);
+  const gap = radius * config.centre.lineGapRatio;
+  const blockHeight = datePx + gap + countPx + gap + labelPx;
+  const top = cy - blockHeight / 2;
+
+  ctx.save();
+  ctx.globalAlpha = mix;
+  ctx.fillStyle = config.palette.ground;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = config.centre.mutedColor;
+  ctx.font = `${config.hover.fontWeight} ${datePx}px ${fontFamily}`;
+  ctx.fillText(cell.date === "" ? "" : formatDay(cell.date), cx, top + datePx / 2);
+  ctx.fillStyle = config.centre.textColor;
+  ctx.font = `${config.hover.fontWeight} ${countPx}px ${fontFamily}`;
+  ctx.fillText(String(cell.count), cx, top + datePx + gap + countPx / 2);
+  ctx.fillStyle = config.centre.mutedColor;
+  ctx.font = `${config.hover.fontWeight} ${labelPx}px ${fontFamily}`;
+  ctx.fillText(
+    config.centre.countLabel(cell.count),
+    cx,
+    top + datePx + gap + countPx + gap + labelPx / 2,
+  );
+  ctx.restore();
 }
