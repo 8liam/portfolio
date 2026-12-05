@@ -56,6 +56,7 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     const startedAt = performance.now();
     let frame = 0;
     let disposed = false;
+    let photo: HTMLImageElement | null = null;
 
     const layoutFor = (): RingLayout =>
       ringLayout(container.clientWidth, container.clientHeight, weekCount);
@@ -72,7 +73,7 @@ export function CommitGrid({ calendar }: CommitGridProps) {
         now,
         hoverFadeMs(reduceMotion.matches),
       );
-      drawGrid(ctx, layout, cells, elapsed, numbers, NUMBER_FONT_FAMILY);
+      drawGrid(ctx, layout, cells, elapsed, numbers, NUMBER_FONT_FAMILY, photo);
       if (elapsed < totalMs || animating) frame = requestAnimationFrame(render);
     };
 
@@ -121,6 +122,13 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     observer.observe(container);
     container.addEventListener("pointermove", onPointerMove);
     container.addEventListener("pointerleave", clearHover);
+    const image = new Image();
+    image.onload = () => {
+      if (disposed) return;
+      photo = image;
+      rerender();
+    };
+    image.src = config.photo.src;
     frame = requestAnimationFrame(render);
     void document.fonts
       .load(

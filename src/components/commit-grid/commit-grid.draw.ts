@@ -32,6 +32,7 @@ export function drawGrid(
   elapsedMs: number,
   numbers: readonly CellNumber[] = [],
   fontFamily = "monospace",
+  photo: CanvasImageSource | null = null,
 ): void {
   const { width, height, cx, cy, trackHeight } = layout;
   ctx.fillStyle = config.palette.ground;
@@ -71,6 +72,22 @@ export function drawGrid(
     ctx.arc(cx, cy, ri, a1, a0, true);
     ctx.closePath();
     ctx.fill();
+  }
+
+  if (photo !== null) {
+    const photoRadius = layout.innerRadius * (1 - config.photo.gapRatio);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, photoRadius, 0, 2 * Math.PI);
+    ctx.clip();
+    ctx.drawImage(
+      photo,
+      cx - photoRadius,
+      cy - photoRadius,
+      photoRadius * 2,
+      photoRadius * 2,
+    );
+    ctx.restore();
   }
 
   if (numbers.length === 0) return;

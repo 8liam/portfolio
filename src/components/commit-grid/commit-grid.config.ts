@@ -17,6 +17,11 @@ export const COMMIT_GRID_CONFIG = {
     /** floor for the week count used to size tracks, keeps the maths stable */
     minWeeks: 32,
   },
+  photo: {
+    src: "/headshot-halftone.png",
+    /** gap between photo edge and inner track, as a share of the inner radius */
+    gapRatio: 0.035,
+  },
   maxDevicePixelRatio: 2,
   ripple: {
     msPerCell: 62,
