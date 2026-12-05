@@ -61,7 +61,7 @@ export const COMMIT_GRID_CONFIG = {
     `Liam Grant's GitHub contribution graph for the last year: ${total.toLocaleString("en-AU")} contributions`,
   className: {
     container:
-      "relative w-full max-h-[90dvh] overflow-hidden bg-[var(--home-ground)] aspect-square desktop-fit:max-h-none desktop-fit:aspect-auto desktop-fit:h-full",
+      "relative size-full min-h-0 overflow-hidden bg-[var(--home-ground)] max-lg:aspect-square",
     canvas: "absolute inset-0 block h-full w-full",
   },
 } as const;
