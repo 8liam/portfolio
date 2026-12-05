@@ -1,0 +1,30 @@
+export const HOME_PROJECTS_CONFIG = {
+  id: "projects",
+  heading: "Selected projects",
+  linkTarget: "_blank",
+  linkRel: "noopener noreferrer",
+  indexPad: 2,
+  sourceLabel: "Source",
+  className: {
+    section:
+      "mx-auto w-full max-w-[1400px] px-5 pb-36 pt-16 lg:px-12 lg:pt-24",
+    heading: "mb-8 font-mono text-xs uppercase tracking-wider text-[#8c8c8c]",
+    layout: "lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16",
+    list: "border-t border-[#2a2a2a]",
+    row: "group grid grid-cols-[auto_1fr_auto] items-baseline gap-x-5 border-b border-[#2a2a2a] py-6 transition-colors lg:py-8",
+    rowActive: "text-[#ededed]",
+    rowIdle: "text-[#6a6a6a]",
+    index: "font-mono text-xs",
+    name: "text-[clamp(28px,4vw,56px)] font-semibold leading-none tracking-[-0.03em]",
+    tagline: "col-start-2 mt-2 text-sm text-[#8c8c8c]",
+    arrow: "text-xl transition-transform group-hover:translate-x-1",
+    inlineDetail: "col-start-2 mt-4 text-sm leading-relaxed text-[#8c8c8c] lg:hidden",
+    panel: "sticky top-24 hidden self-start lg:block",
+    panelTitle: "font-mono text-xs uppercase tracking-wider text-[#8c8c8c]",
+    panelBody: "mt-4 text-base leading-relaxed text-[#cfcfcf]",
+    chips: "mt-6 flex flex-wrap gap-2",
+    chip: "rounded-full border border-[#2a2a2a] px-3 py-1 font-mono text-xs text-[#8c8c8c]",
+    sourceLink:
+      "mt-6 inline-block border-b border-[#8c8c8c] pb-0.5 font-mono text-sm text-[#ededed] hover:border-[#ededed]",
+  },
+} as const;
