@@ -1,6 +1,6 @@
 export const CONTRIBUTIONS_CONFIG = {
   endpoint: "https://api.github.com/graphql",
-  windowDays: 91,
+  windowDays: 365,
   revalidateSeconds: 3600,
   tokenEnvVar: "GITHUB_TOKEN",
   daysPerWeek: 7,

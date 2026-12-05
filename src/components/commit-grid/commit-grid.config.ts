@@ -35,7 +35,7 @@ export const COMMIT_GRID_CONFIG = {
     scaleFrom: 0.6,
   },
   label: (total: number): string =>
-    `Liam Grant's GitHub contribution graph for the last three months: ${total.toLocaleString("en-AU")} contributions`,
+    `Liam Grant's GitHub contribution graph for the last year: ${total.toLocaleString("en-AU")} contributions`,
   className: {
     container:
       "relative w-full overflow-hidden bg-[var(--home-ground)] aspect-[2/1] max-[699px]:aspect-[1/2] desktop-fit:aspect-auto desktop-fit:h-full",
