@@ -7,12 +7,13 @@ import { COMMIT_GRID_CONFIG as config } from "./commit-grid.config";
 import { drawGrid, rippleDurationMs, type DrawCell } from "./commit-grid.draw";
 import { cellAt, cellKey } from "./commit-grid.hit";
 import { hoverFadeMs, retargetFades, sampleFades } from "./commit-grid.hover";
+import { ringLayout } from "./commit-grid.layout";
 import { levelCuts, levelFor } from "./commit-grid.levels";
 import type {
   CommitGridProps,
-  GridLayout,
   HoverFade,
   HoverTarget,
+  RingLayout,
 } from "./commit-grid.types";
 
 const NUMBER_FONT_FAMILY = GeistPixelSquare.style.fontFamily;
@@ -29,6 +30,7 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     const lastDay = calendar.weeks[lastWeek]?.at(-1)?.weekday ?? 0;
     const built: DrawCell[] = calendar.weeks.flatMap((week, weekIndex) =>
       week.map((day) => ({
+        date: day.date,
         week: weekIndex,
         weekday: day.weekday,
         level: levelFor(day.count, cuts),
@@ -36,10 +38,24 @@ export function CommitGrid({ calendar }: CommitGridProps) {
         distance: Math.hypot(lastWeek - weekIndex, lastDay - day.weekday),
       })),
     );
+    const realKeys = new Set(built.map((cell) => cellKey(cell.week, cell.weekday)));
+    // the first and last weeks are partial: fill them with dead cells so the ring is whole
+    const padding: DrawCell[] = calendar.weeks.flatMap((_, weekIndex) =>
+      Array.from({ length: config.daysPerWeek }, (_, weekday) => weekday)
+        .filter((weekday) => !realKeys.has(cellKey(weekIndex, weekday)))
+        .map((weekday) => ({
+          date: "",
+          week: weekIndex,
+          weekday,
+          level: 0,
+          count: 0,
+          distance: Math.hypot(lastWeek - weekIndex, lastDay - weekday),
+        })),
+    );
     const maxDistance = Math.hypot(lastWeek, config.daysPerWeek - 1);
     return {
-      cells: built,
-      cellKeys: new Set(built.map((cell) => cellKey(cell.week, cell.weekday))),
+      cells: [...built, ...padding],
+      cellKeys: realKeys,
       weekCount: calendar.weeks.length,
       totalMs: rippleDurationMs(maxDistance),
     };
@@ -52,24 +68,13 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     if (!container || !canvas || !ctx || weekCount === 0) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const fitQuery = window.matchMedia(config.fitMediaQuery);
     const startedAt = performance.now();
     let frame = 0;
     let disposed = false;
+    let photo: HTMLImageElement | null = null;
 
-    const layoutFor = (): GridLayout => {
-      const { clientWidth: width, clientHeight: height } = container;
-      const transposed = !fitQuery.matches && width < config.narrowMaxWidth;
-      const columns = transposed ? config.daysPerWeek : weekCount;
-      const rows = transposed ? weekCount : config.daysPerWeek;
-      return {
-        width,
-        height,
-        cellWidth: width / columns,
-        cellHeight: height / rows,
-        transposed,
-      };
-    };
+    const layoutFor = (): RingLayout =>
+      ringLayout(container.clientWidth, container.clientHeight, weekCount);
 
     const render = (now: number): void => {
       const layout = layoutFor();
@@ -83,7 +88,7 @@ export function CommitGrid({ calendar }: CommitGridProps) {
         now,
         hoverFadeMs(reduceMotion.matches),
       );
-      drawGrid(ctx, layout, cells, elapsed, numbers, NUMBER_FONT_FAMILY);
+      drawGrid(ctx, layout, cells, elapsed, numbers, NUMBER_FONT_FAMILY, photo);
       if (elapsed < totalMs || animating) frame = requestAnimationFrame(render);
     };
 
@@ -111,7 +116,6 @@ export function CommitGrid({ calendar }: CommitGridProps) {
       const rect = container.getBoundingClientRect();
       const target = cellAt(
         layoutFor(),
-        weekCount,
         event.clientX - rect.left,
         event.clientY - rect.top,
       );
@@ -133,6 +137,13 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     observer.observe(container);
     container.addEventListener("pointermove", onPointerMove);
     container.addEventListener("pointerleave", clearHover);
+    const image = new Image();
+    image.onload = () => {
+      if (disposed) return;
+      photo = image;
+      rerender();
+    };
+    image.src = config.photo.src;
     frame = requestAnimationFrame(render);
     void document.fonts
       .load(

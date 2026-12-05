@@ -6,13 +6,36 @@ export const COMMIT_GRID_CONFIG = {
   },
   levelQuantiles: [0.25, 0.5, 0.75],
   daysPerWeek: 7,
-  /** desktop shows the grid filling its box, everything else keeps square cells */
-  fitMediaQuery: "(min-width: 761px) and (min-height: 520px)",
-  narrowMaxWidth: 700,
-  gapRatio: 0.045,
-  minGapPx: 2,
-  radiusRatio: 0.05,
-  minRadiusPx: 2,
+  ring: {
+    /** empty space around the outer track, as a share of the half-size */
+    marginRatio: 0.12,
+    /** space between cells, as a share of track height */
+    gapRatio: 0.1,
+    minGapPx: 2,
+    /** week 0 starts at 12 o'clock and runs clockwise */
+    startAngle: -Math.PI / 2,
+    /** floor for the week count used to size tracks, keeps the maths stable */
+    minWeeks: 32,
+  },
+  centre: {
+    dateLocale: "en-AU",
+    dateFormat: { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" },
+    countLabel: (count: number): string =>
+      count === 1 ? "contribution" : "contributions",
+    textColor: "#ededed",
+    mutedColor: "#8c8c8c",
+    /** font sizes as a share of the portrait radius */
+    countRatio: 0.55,
+    dateRatio: 0.15,
+    labelRatio: 0.11,
+    minFontPx: 9,
+    lineGapRatio: 0.12,
+  },
+  photo: {
+    src: "/headshot-halftone.png",
+    /** gap between photo edge and inner track, as a share of the inner radius */
+    gapRatio: 0.035,
+  },
   maxDevicePixelRatio: 2,
   ripple: {
     msPerCell: 62,
@@ -35,10 +58,10 @@ export const COMMIT_GRID_CONFIG = {
     scaleFrom: 0.6,
   },
   label: (total: number): string =>
-    `Liam Grant's GitHub contribution graph for the last three months: ${total.toLocaleString("en-AU")} contributions`,
+    `Liam Grant's GitHub contribution graph for the last year: ${total.toLocaleString("en-AU")} contributions`,
   className: {
     container:
-      "relative w-full overflow-hidden bg-[var(--home-ground)] aspect-[2/1] max-[699px]:aspect-[1/2] desktop-fit:aspect-auto desktop-fit:h-full",
+      "relative size-full min-h-0 overflow-hidden bg-[var(--home-ground)] max-lg:aspect-square",
     canvas: "absolute inset-0 block h-full w-full",
   },
 } as const;

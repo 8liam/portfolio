@@ -1,7 +1,9 @@
 import { CONTRIBUTIONS_CONFIG as config } from "./contributions.config";
 import { contributionsResponseSchema } from "./contributions.schema";
-import { startOfZonedDay, toZoned } from "@/src/utils/zoned-date";
+import { startOfZonedDay } from "@/src/utils/zoned-date";
 import { ZONED_DATE_CONFIG } from "@/src/utils/zoned-date.config";
+import { calendarFromCounts } from "./contributions.calendar";
+import { mockCalendar } from "./contributions.mock";
 import type {
   ContributionCalendar,
   ContributionDay,
@@ -10,28 +12,18 @@ import type {
 
 const MS_PER_DAY = ZONED_DATE_CONFIG.msPerDay;
 
-const toIsoDate = (date: Date): string => date.toISOString().slice(0, 10);
-
 /** Blank calendar so the grid still lays out when GitHub is unreachable. */
-export function emptyCalendar(now: Date): ContributionCalendar {
-  const days: ContributionDay[] = [];
-  for (let i = config.windowDays - 1; i >= 0; i--) {
-    const date = toZoned(new Date(now.getTime() - i * MS_PER_DAY));
-    days.push({ date: toIsoDate(date), count: 0, weekday: date.getUTCDay() });
-  }
-  const weeks: ContributionDay[][] = [];
-  for (const day of days) {
-    const current = weeks[weeks.length - 1];
-    if (current === undefined || day.weekday === 0) weeks.push([day]);
-    else current.push(day);
-  }
-  return { total: 0, weeks };
-}
+export const emptyCalendar = (now: Date): ContributionCalendar =>
+  calendarFromCounts(now, () => 0);
 
 export async function getContributionCalendar(
   now: Date = new Date(),
 ): Promise<ContributionCalendar> {
   const token = process.env[config.tokenEnvVar]?.trim();
+  if (!token && process.env.NODE_ENV === config.mockNodeEnv) {
+    console.warn(config.logPrefix, `${config.tokenEnvVar} is not set, using mock data`);
+    return mockCalendar(now);
+  }
   if (!token) {
     console.error(config.logPrefix, `${config.tokenEnvVar} is not set`);
     return emptyCalendar(now);
