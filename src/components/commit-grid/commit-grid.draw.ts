@@ -1,5 +1,6 @@
 import { COMMIT_GRID_CONFIG as config } from "./commit-grid.config";
-import type { CellNumber, GridLayout, Rgb } from "./commit-grid.types";
+import { cellCentre, trackOuterRadius, weekAngle } from "./commit-grid.layout";
+import type { CellNumber, Rgb, RingLayout } from "./commit-grid.types";
 
 const easeOutQuart = (t: number): number => 1 - Math.pow(1 - t, 4);
 
@@ -26,19 +27,17 @@ export function rippleDurationMs(maxDistance: number): number {
 
 export function drawGrid(
   ctx: CanvasRenderingContext2D,
-  layout: GridLayout,
+  layout: RingLayout,
   cells: readonly DrawCell[],
   elapsedMs: number,
   numbers: readonly CellNumber[] = [],
   fontFamily = "monospace",
 ): void {
-  const { width, height, cellWidth, cellHeight, transposed } = layout;
+  const { width, height, cx, cy, trackHeight } = layout;
   ctx.fillStyle = config.palette.ground;
   ctx.fillRect(0, 0, width, height);
 
-  const small = Math.min(cellWidth, cellHeight);
-  const gap = Math.max(config.minGapPx, small * config.gapRatio);
-  const radius = Math.max(config.minRadiusPx, small * config.radiusRatio);
+  const gap = Math.max(config.ring.minGapPx, trackHeight * config.ring.gapRatio);
   const empty = LEVEL_RGB[0];
   if (empty === undefined) return;
 
@@ -59,17 +58,18 @@ export function drawGrid(
       const mixed = empty[k] + (target[k] - empty[k]) * eased;
       return Math.round(mixed + (255 - mixed) * glow);
     };
-    const col = transposed ? cell.weekday : cell.week;
-    const row = transposed ? cell.week : cell.weekday;
+    const outer = trackOuterRadius(layout, cell.weekday);
+    const ro = outer - gap / 2;
+    const ri = outer - trackHeight + gap / 2;
+    // angular half-gap taken at mid radius so the cell edges stay radial
+    const half = gap / 2 / (outer - trackHeight / 2);
+    const a0 = weekAngle(layout, cell.week) + half;
+    const a1 = weekAngle(layout, cell.week + 1) - half;
     ctx.fillStyle = `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`;
     ctx.beginPath();
-    ctx.roundRect(
-      col * cellWidth + gap / 2,
-      row * cellHeight + gap / 2,
-      cellWidth - gap,
-      cellHeight - gap,
-      radius,
-    );
+    ctx.arc(cx, cy, ro, a0, a1);
+    ctx.arc(cx, cy, ri, a1, a0, true);
+    ctx.closePath();
     ctx.fill();
   }
 
@@ -77,7 +77,7 @@ export function drawGrid(
   const fontPx = Math.round(
     Math.min(
       config.hover.maxFontPx,
-      Math.max(config.hover.minFontPx, small * config.hover.fontRatio),
+      Math.max(config.hover.minFontPx, trackHeight * config.hover.fontRatio),
     ),
   );
   ctx.font = `${config.hover.fontWeight} ${fontPx}px ${fontFamily}`;
@@ -88,8 +88,7 @@ export function drawGrid(
       (c) => c.week === number.week && c.weekday === number.weekday,
     );
     if (cell === undefined) continue;
-    const col = transposed ? cell.weekday : cell.week;
-    const row = transposed ? cell.week : cell.weekday;
+    const centre = cellCentre(layout, cell.week, cell.weekday);
     const scale =
       config.hover.scaleFrom + (1 - config.hover.scaleFrom) * number.progress;
     ctx.save();
@@ -98,7 +97,7 @@ export function drawGrid(
       cell.level >= config.hover.lightLevelFrom
         ? config.hover.textOnLight
         : config.hover.textOnDark;
-    ctx.translate((col + 0.5) * cellWidth, (row + 0.5) * cellHeight);
+    ctx.translate(centre.x, centre.y);
     ctx.scale(scale, scale);
     ctx.fillText(String(cell.count), 0, 0);
     ctx.restore();

@@ -6,13 +6,17 @@ export type CommitGridProps = {
 
 export type Rgb = readonly [number, number, number];
 
-export type GridLayout = {
+export type RingLayout = {
   width: number;
   height: number;
-  cellWidth: number;
-  cellHeight: number;
-  /** weeks run down the screen instead of across it */
-  transposed: boolean;
+  cx: number;
+  cy: number;
+  outerRadius: number;
+  innerRadius: number;
+  trackHeight: number;
+  weekCount: number;
+  /** angle of one week, in radians */
+  step: number;
 };
 
 export type HoverTarget = {

@@ -6,13 +6,17 @@ export const COMMIT_GRID_CONFIG = {
   },
   levelQuantiles: [0.25, 0.5, 0.75],
   daysPerWeek: 7,
-  /** desktop shows the grid filling its box, everything else keeps square cells */
-  fitMediaQuery: "(min-width: 761px) and (min-height: 520px)",
-  narrowMaxWidth: 700,
-  gapRatio: 0.045,
-  minGapPx: 2,
-  radiusRatio: 0.05,
-  minRadiusPx: 2,
+  ring: {
+    /** empty space around the outer track, as a share of the half-size */
+    marginRatio: 0.04,
+    /** space between cells, as a share of track height */
+    gapRatio: 0.1,
+    minGapPx: 2,
+    /** week 0 starts at 12 o'clock and runs clockwise */
+    startAngle: -Math.PI / 2,
+    /** floor for the week count used to size tracks, keeps the maths stable */
+    minWeeks: 32,
+  },
   maxDevicePixelRatio: 2,
   ripple: {
     msPerCell: 62,
@@ -38,7 +42,7 @@ export const COMMIT_GRID_CONFIG = {
     `Liam Grant's GitHub contribution graph for the last year: ${total.toLocaleString("en-AU")} contributions`,
   className: {
     container:
-      "relative w-full overflow-hidden bg-[var(--home-ground)] aspect-[2/1] max-[699px]:aspect-[1/2] desktop-fit:aspect-auto desktop-fit:h-full",
+      "relative w-full max-h-[90dvh] overflow-hidden bg-[var(--home-ground)] aspect-square desktop-fit:max-h-none desktop-fit:aspect-auto desktop-fit:h-full",
     canvas: "absolute inset-0 block h-full w-full",
   },
 } as const;

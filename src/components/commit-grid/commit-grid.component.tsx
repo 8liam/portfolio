@@ -7,12 +7,13 @@ import { COMMIT_GRID_CONFIG as config } from "./commit-grid.config";
 import { drawGrid, rippleDurationMs, type DrawCell } from "./commit-grid.draw";
 import { cellAt, cellKey } from "./commit-grid.hit";
 import { hoverFadeMs, retargetFades, sampleFades } from "./commit-grid.hover";
+import { ringLayout } from "./commit-grid.layout";
 import { levelCuts, levelFor } from "./commit-grid.levels";
 import type {
   CommitGridProps,
-  GridLayout,
   HoverFade,
   HoverTarget,
+  RingLayout,
 } from "./commit-grid.types";
 
 const NUMBER_FONT_FAMILY = GeistPixelSquare.style.fontFamily;
@@ -52,24 +53,12 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     if (!container || !canvas || !ctx || weekCount === 0) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const fitQuery = window.matchMedia(config.fitMediaQuery);
     const startedAt = performance.now();
     let frame = 0;
     let disposed = false;
 
-    const layoutFor = (): GridLayout => {
-      const { clientWidth: width, clientHeight: height } = container;
-      const transposed = !fitQuery.matches && width < config.narrowMaxWidth;
-      const columns = transposed ? config.daysPerWeek : weekCount;
-      const rows = transposed ? weekCount : config.daysPerWeek;
-      return {
-        width,
-        height,
-        cellWidth: width / columns,
-        cellHeight: height / rows,
-        transposed,
-      };
-    };
+    const layoutFor = (): RingLayout =>
+      ringLayout(container.clientWidth, container.clientHeight, weekCount);
 
     const render = (now: number): void => {
       const layout = layoutFor();
@@ -111,7 +100,6 @@ export function CommitGrid({ calendar }: CommitGridProps) {
       const rect = container.getBoundingClientRect();
       const target = cellAt(
         layoutFor(),
-        weekCount,
         event.clientX - rect.left,
         event.clientY - rect.top,
       );
