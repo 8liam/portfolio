@@ -37,10 +37,23 @@ export function CommitGrid({ calendar }: CommitGridProps) {
         distance: Math.hypot(lastWeek - weekIndex, lastDay - day.weekday),
       })),
     );
+    const realKeys = new Set(built.map((cell) => cellKey(cell.week, cell.weekday)));
+    // the first and last weeks are partial: fill them with dead cells so the ring is whole
+    const padding: DrawCell[] = calendar.weeks.flatMap((_, weekIndex) =>
+      Array.from({ length: config.daysPerWeek }, (_, weekday) => weekday)
+        .filter((weekday) => !realKeys.has(cellKey(weekIndex, weekday)))
+        .map((weekday) => ({
+          week: weekIndex,
+          weekday,
+          level: 0,
+          count: 0,
+          distance: Math.hypot(lastWeek - weekIndex, lastDay - weekday),
+        })),
+    );
     const maxDistance = Math.hypot(lastWeek, config.daysPerWeek - 1);
     return {
-      cells: built,
-      cellKeys: new Set(built.map((cell) => cellKey(cell.week, cell.weekday))),
+      cells: [...built, ...padding],
+      cellKeys: realKeys,
       weekCount: calendar.weeks.length,
       totalMs: rippleDurationMs(maxDistance),
     };
