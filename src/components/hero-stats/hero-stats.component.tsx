@@ -1,10 +1,9 @@
 import { LocalClock } from "@/src/components/local-clock/local-clock.component";
-import { RelativeTime } from "@/src/components/relative-time/relative-time.component";
 
 import { HERO_STATS_CONFIG as config } from "./hero-stats.config";
 import type { HeroStatsProps } from "./hero-stats.types";
 
-export function HeroStats({ stats, lastPush }: HeroStatsProps) {
+export function HeroStats({ stats }: HeroStatsProps) {
   const { className } = config;
   return (
     <dl aria-label={config.label} className={className.root}>
@@ -21,15 +20,12 @@ export function HeroStats({ stats, lastPush }: HeroStatsProps) {
         </dd>
       </div>
       <div className={`${className.item} ${className.corner.bottomLeft}`}>
-        <dt>Last push</dt>
+        <dt>{config.today}</dt>
         <dd className={className.value}>
-          {lastPush ? (
-            <>
-              {lastPush.repo}, <RelativeTime iso={lastPush.pushedAt} />
-            </>
-          ) : (
-            config.none
-          )}
+          <span aria-hidden className={className.dot} />
+          {stats.today > 0
+            ? `${stats.today.toLocaleString(config.locale)} so far`
+            : config.quiet}
         </dd>
       </div>
       <div className={`${className.item} ${className.corner.bottomRight}`}>

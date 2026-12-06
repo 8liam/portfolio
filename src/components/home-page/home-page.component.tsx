@@ -7,7 +7,7 @@ import { ProfileDock } from "@/src/components/profile-dock/profile-dock.componen
 import { HOME_PAGE_CONFIG as config } from "./home-page.config";
 import type { HomePageProps } from "./home-page.types";
 
-export function HomePage({ calendar, stats, lastPush }: HomePageProps) {
+export function HomePage({ calendar, stats }: HomePageProps) {
   return (
     <div className={config.className.root}>
       <header className={config.className.hero}>
@@ -17,7 +17,7 @@ export function HomePage({ calendar, stats, lastPush }: HomePageProps) {
         <div className={config.className.grid}>
           <CommitGrid calendar={calendar} />
         </div>
-        <HeroStats stats={stats} lastPush={lastPush} />
+        <HeroStats stats={stats} />
       </header>
       <main>
         <HomeProjects />
