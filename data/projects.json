@@ -31,19 +31,16 @@
     },
     {
       "id": 3,
-      "name": "dotship",
-      "tagline": "CLI dotfile manager",
-      "description": "Browse any public GitHub repository, pick the config files you need, and save them exactly where they belong on your machine. Repo authors can drop in a .dotship.yml manifest to map every file to its destination, so a whole dotfiles setup installs in one go.",
+      "name": "gauntlet",
+      "tagline": "Browser course for testing AI agents",
+      "description": "A static course of 12 browser levels that records how agents see, act, wait, judge and handle planted instructions. Point any agent at the page and get a per-skill report card, a share link and a downloadable event log. Human mode plays the same levels.",
       "languages": [
-        "TypeScript",
-        "React",
-        "Ink",
-        "Node.js"
+        "TypeScript"
       ],
-      "githubURL": "https://github.com/8liam/dotship",
+      "githubURL": "https://github.com/8liam/gauntlet",
       "githubURLTitle": "View Source Code",
-      "url": "https://www.npmjs.com/package/dotship",
-      "urlTitle": "Install"
+      "url": "https://gauntlet.unsurf.sh",
+      "urlTitle": "Live Demo"
     }
   ]
 }
