@@ -39,6 +39,7 @@ export function contributionStats(
     activeDays,
     longestStreak,
     currentStreak,
+    today: days[days.length - 1]?.count ?? 0,
     busiest,
   };
 }
