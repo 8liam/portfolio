@@ -32,7 +32,8 @@ export const COMMIT_GRID_CONFIG = {
     lineGapRatio: 0.12,
   },
   photo: {
-    src: "/headshot-halftone.png",
+    src: "/headshot-halftone.webp",
+    preloadAs: "image",
     /** gap between photo edge and inner track, as a share of the inner radius */
     gapRatio: 0.035,
   },

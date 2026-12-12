@@ -2,6 +2,7 @@
 
 import { GeistPixelSquare } from "geist/font/pixel/square";
 import { useEffect, useMemo, useRef } from "react";
+import { preload } from "react-dom";
 
 import { COMMIT_GRID_CONFIG as config } from "./commit-grid.config";
 import { drawGrid, rippleDurationMs, type DrawCell } from "./commit-grid.draw";
@@ -19,6 +20,8 @@ import type {
 const NUMBER_FONT_FAMILY = GeistPixelSquare.style.fontFamily;
 
 export function CommitGrid({ calendar }: CommitGridProps) {
+  // start the portrait download with the HTML instead of after hydration
+  preload(config.photo.src, { as: config.photo.preloadAs });
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hoverRef = useRef<HoverTarget | null>(null);
