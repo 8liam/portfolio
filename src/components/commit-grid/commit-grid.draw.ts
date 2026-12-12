@@ -1,6 +1,7 @@
 import { COMMIT_GRID_CONFIG as config } from "./commit-grid.config";
 import { cellCentre, trackOuterRadius, weekAngle } from "./commit-grid.layout";
-import type { CellNumber, Rgb, RingLayout } from "./commit-grid.types";
+import { cellKey } from "./commit-grid.hit";
+import type { CellNumber, CentreFrame, Rgb, RingLayout } from "./commit-grid.types";
 
 const easeOutQuart = (t: number): number => 1 - Math.pow(1 - t, 4);
 
@@ -23,6 +24,36 @@ export type DrawCell = {
   distance: number;
 };
 
+/** what sits on top of the ripple: hover numbers, the portrait and the centre detail */
+export type DrawOverlay = {
+  numbers: readonly CellNumber[];
+  cellsByKey: ReadonlyMap<string, DrawCell>;
+  centre: CentreFrame<DrawCell> | null;
+  fontFamily: string;
+  photo: CanvasImageSource | null;
+};
+
+/** annular-sector outline of one cell, as the current path */
+function traceCell(
+  ctx: CanvasRenderingContext2D,
+  layout: RingLayout,
+  cell: DrawCell,
+  gap: number,
+): void {
+  const { cx, cy, trackHeight } = layout;
+  const outer = trackOuterRadius(layout, cell.weekday);
+  const ro = outer - gap / 2;
+  const ri = outer - trackHeight + gap / 2;
+  // angular half-gap taken at mid radius so the cell edges stay radial
+  const half = gap / 2 / (outer - trackHeight / 2);
+  const a0 = weekAngle(layout, cell.week) + half;
+  const a1 = weekAngle(layout, cell.week + 1) - half;
+  ctx.beginPath();
+  ctx.arc(cx, cy, ro, a0, a1);
+  ctx.arc(cx, cy, ri, a1, a0, true);
+  ctx.closePath();
+}
+
 export function rippleDurationMs(maxDistance: number): number {
   return maxDistance * config.ripple.msPerCell + config.ripple.cellDurationMs;
 }
@@ -32,11 +63,10 @@ export function drawGrid(
   layout: RingLayout,
   cells: readonly DrawCell[],
   elapsedMs: number,
-  numbers: readonly CellNumber[] = [],
-  fontFamily = "monospace",
-  photo: CanvasImageSource | null = null,
+  overlay: DrawOverlay,
 ): void {
   const { width, height, cx, cy, trackHeight } = layout;
+  const { numbers, cellsByKey, centre, fontFamily, photo } = overlay;
   ctx.fillStyle = config.palette.ground;
   ctx.fillRect(0, 0, width, height);
 
@@ -61,18 +91,8 @@ export function drawGrid(
       const mixed = empty[k] + (target[k] - empty[k]) * eased;
       return Math.round(mixed + (255 - mixed) * glow);
     };
-    const outer = trackOuterRadius(layout, cell.weekday);
-    const ro = outer - gap / 2;
-    const ri = outer - trackHeight + gap / 2;
-    // angular half-gap taken at mid radius so the cell edges stay radial
-    const half = gap / 2 / (outer - trackHeight / 2);
-    const a0 = weekAngle(layout, cell.week) + half;
-    const a1 = weekAngle(layout, cell.week + 1) - half;
     ctx.fillStyle = `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`;
-    ctx.beginPath();
-    ctx.arc(cx, cy, ro, a0, a1);
-    ctx.arc(cx, cy, ri, a1, a0, true);
-    ctx.closePath();
+    traceCell(ctx, layout, cell, gap);
     ctx.fill();
   }
 
@@ -92,15 +112,8 @@ export function drawGrid(
     ctx.restore();
   }
 
-  const focus = numbers.reduce<CellNumber | null>(
-    (best, n) => (best === null || n.progress > best.progress ? n : best),
-    null,
-  );
-  if (photo !== null && focus !== null && focus.progress > 0) {
-    const cell = cells.find(
-      (c) => c.week === focus.week && c.weekday === focus.weekday,
-    );
-    if (cell !== undefined) drawCentreDetail(ctx, layout, cell, focus.progress, fontFamily);
+  if (photo !== null && centre !== null && centre.visibility > 0) {
+    drawCentreDetail(ctx, layout, centre, fontFamily);
   }
 
   if (numbers.length === 0) return;
@@ -113,12 +126,15 @@ export function drawGrid(
   ctx.font = `${config.hover.fontWeight} ${fontPx}px ${fontFamily}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  ctx.strokeStyle = config.hover.highlightColor;
+  ctx.lineWidth = config.hover.highlightWidthPx;
   for (const number of numbers) {
-    const cell = cells.find(
-      (c) => c.week === number.week && c.weekday === number.weekday,
-    );
+    const cell = cellsByKey.get(cellKey(number.week, number.weekday));
     if (cell === undefined) continue;
-    const centre = cellCentre(layout, cell.week, cell.weekday);
+    ctx.globalAlpha = number.progress * config.hover.highlightAlpha;
+    traceCell(ctx, layout, cell, gap);
+    ctx.stroke();
+    const centrePoint = cellCentre(layout, cell.week, cell.weekday);
     const scale =
       config.hover.scaleFrom + (1 - config.hover.scaleFrom) * number.progress;
     ctx.save();
@@ -127,25 +143,54 @@ export function drawGrid(
       cell.level >= config.hover.lightLevelFrom
         ? config.hover.textOnLight
         : config.hover.textOnDark;
-    ctx.translate(centre.x, centre.y);
+    ctx.translate(centrePoint.x, centrePoint.y);
     ctx.scale(scale, scale);
     ctx.fillText(String(cell.count), 0, 0);
     ctx.restore();
   }
+  ctx.globalAlpha = 1;
 }
 
-const formatDay = (date: string): string =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString(
-    config.centre.dateLocale,
-    config.centre.dateFormat,
-  );
+const DAY_FORMAT = new Intl.DateTimeFormat(
+  config.centre.dateLocale,
+  config.centre.dateFormat,
+);
 
-/** replaces the portrait with the hovered day's date and count, faded in by `mix` */
+const formatDay = (date: string): string =>
+  DAY_FORMAT.format(new Date(`${date}T00:00:00Z`));
+
+/** covers the portrait with the hovered day's date and count; text cross-fades between days */
 function drawCentreDetail(
   ctx: CanvasRenderingContext2D,
   layout: RingLayout,
+  centre: CentreFrame<DrawCell>,
+  fontFamily: string,
+): void {
+  const { cx, cy, innerRadius } = layout;
+  const radius = innerRadius * (1 - config.photo.gapRatio);
+
+  ctx.save();
+  ctx.globalAlpha = centre.visibility;
+  ctx.fillStyle = config.palette.ground;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (centre.previous !== null) {
+    ctx.globalAlpha = centre.visibility * (1 - centre.textMix);
+    drawDayText(ctx, layout, centre.previous, fontFamily);
+  }
+  ctx.globalAlpha = centre.visibility * centre.textMix;
+  drawDayText(ctx, layout, centre.cell, fontFamily);
+  ctx.restore();
+}
+
+/** date, count and label stacked on the centre, at the current globalAlpha */
+function drawDayText(
+  ctx: CanvasRenderingContext2D,
+  layout: RingLayout,
   cell: DrawCell,
-  mix: number,
   fontFamily: string,
 ): void {
   const { cx, cy, innerRadius } = layout;
@@ -159,14 +204,6 @@ function drawCentreDetail(
   const blockHeight = datePx + gap + countPx + gap + labelPx;
   const top = cy - blockHeight / 2;
 
-  ctx.save();
-  ctx.globalAlpha = mix;
-  ctx.fillStyle = config.palette.ground;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
   ctx.fillStyle = config.centre.mutedColor;
   ctx.font = `${config.hover.fontWeight} ${datePx}px ${fontFamily}`;
   ctx.fillText(cell.date === "" ? "" : formatDay(cell.date), cx, top + datePx / 2);
@@ -180,5 +217,4 @@ function drawCentreDetail(
     cx,
     top + datePx + gap + countPx + gap + labelPx / 2,
   );
-  ctx.restore();
 }

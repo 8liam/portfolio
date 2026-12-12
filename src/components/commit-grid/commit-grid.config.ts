@@ -30,6 +30,12 @@ export const COMMIT_GRID_CONFIG = {
     labelRatio: 0.11,
     minFontPx: 9,
     lineGapRatio: 0.12,
+    /** portrait out / detail in, once per visit to the ring */
+    fadeMs: 220,
+    /** date and count cross-fade when the hovered day changes */
+    textFadeMs: 120,
+    /** off a real cell this long before the portrait comes back */
+    leaveGraceMs: 150,
   },
   photo: {
     src: "/headshot-halftone.webp",
@@ -57,6 +63,10 @@ export const COMMIT_GRID_CONFIG = {
     fadeMs: 220,
     /** number starts this fraction of its full size and grows to 1 */
     scaleFrom: 0.6,
+    /** outline on the hovered cell, alpha at full hover */
+    highlightColor: "#ffffff",
+    highlightAlpha: 0.45,
+    highlightWidthPx: 1,
   },
   label: (total: number): string =>
     `Liam Grant's GitHub contribution graph for the last year: ${total.toLocaleString("en-AU")} contributions`,
