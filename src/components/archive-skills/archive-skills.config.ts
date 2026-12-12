@@ -6,6 +6,8 @@ export const ARCHIVE_SKILLS_CONFIG = {
   copyErrorLabel: "Failed to copy email: ",
   contributionWeeks: 12,
   image: { width: 1000, height: 500 },
+  /** cards are full width below lg, a third of the row from lg up */
+  imageSizes: "(max-width: 1024px) 100vw, 33vw",
   cards: [
     {
       image: "/full-stack.png",

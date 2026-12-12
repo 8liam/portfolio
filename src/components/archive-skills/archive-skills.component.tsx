@@ -35,6 +35,7 @@ export function ArchiveSkills() {
             src={firstCard.image}
             width={config.image.width}
             height={config.image.height}
+            sizes={config.imageSizes}
             alt={firstCard.alt}
             className="w-full object-contain select-none"
           />
@@ -66,6 +67,7 @@ export function ArchiveSkills() {
               src={card.image}
               width={config.image.width}
               height={config.image.height}
+              sizes={config.imageSizes}
               alt={card.alt}
               className="w-full object-contain select-none"
             />
