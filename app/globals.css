@@ -15,42 +15,13 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-pixel-square: var(--font-geist-pixel-square);
-  --font-pixel-grid: var(--font-geist-pixel-grid);
-  --font-pixel-circle: var(--font-geist-pixel-circle);
-  --font-pixel-triangle: var(--font-geist-pixel-triangle);
-  --font-pixel-line: var(--font-geist-pixel-line);
 }
 
 body {
-  /* home is the terminal; /archive paints its own light background */
   background: var(--home-ground);
   color: var(--foreground);
   font-family: var(--font-sans);
 }
-
-@keyframes scroll {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-scroll {
-  animation: scroll var(--scroll-speed) linear infinite;
-}
-
-.scroller-inner {
-  width: max-content;
-}
-
-.scroller-inner.paused {
-  animation-play-state: paused;
-}
-
 
 /* ── Home: commit grid + dock ──────────────────────────────── */
 :root {

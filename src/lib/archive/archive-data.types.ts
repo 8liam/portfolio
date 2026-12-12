@@ -1,21 +1,3 @@
-export type JourneyExperience = {
-  id: number;
-  company: string;
-  position: string;
-  duration: string;
-  logo: string;
-  logoAlt: string;
-  description: string;
-  current: boolean;
-  education?: boolean;
-  points: readonly string[];
-};
-
-export type JourneyData = {
-  title: string;
-  experiences: readonly JourneyExperience[];
-};
-
 export type ArchiveProject = {
   id: number;
   name: string;
@@ -35,16 +17,4 @@ export type ArchiveProject = {
 export type ProjectsData = {
   title: string;
   projects: readonly ArchiveProject[];
-};
-
-export type Language = {
-  id: number;
-  name: string;
-  logo: string;
-  logoAlt: string;
-};
-
-export type LanguagesData = {
-  title: string;
-  languages: readonly Language[];
 };
