@@ -5,7 +5,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { preload } from "react-dom";
 
 import { COMMIT_GRID_CONFIG as config } from "./commit-grid.config";
-import { drawGrid, rippleDurationMs, type DrawCell } from "./commit-grid.draw";
+import {
+  drawGrid,
+  photoAlphaAt,
+  rippleDurationMs,
+  type DrawCell,
+} from "./commit-grid.draw";
 import { cellAt, cellKey } from "./commit-grid.hit";
 import {
   centreDurations,
@@ -90,6 +95,8 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     let frame = 0;
     let disposed = false;
     let photo: HTMLImageElement | null = null;
+    // when the portrait may start fading in: after load, never before the delay
+    let photoShownAt: number | null = null;
     let leaveTimer: ReturnType<typeof setTimeout> | undefined;
     // backing store is reallocated only when one of these changes
     let backingWidth = 0;
@@ -119,14 +126,19 @@ export function CommitGrid({ calendar }: CommitGridProps) {
         now,
         centreDurations(reduceMotion.matches),
       );
+      const photoAlpha = reduceMotion.matches
+        ? photo === null ? 0 : 1
+        : photoAlphaAt(now, photoShownAt);
       drawGrid(ctx, layout, cells, elapsed, {
         numbers,
         cellsByKey,
         centre: resolveCentre(centre),
         fontFamily: NUMBER_FONT_FAMILY,
         photo,
+        photoAlpha,
       });
-      if (elapsed < totalMs || animating || centre.animating) {
+      const photoFading = photo !== null && photoAlpha < 1;
+      if (elapsed < totalMs || animating || centre.animating || photoFading) {
         frame = requestAnimationFrame(render);
       }
     };
@@ -224,6 +236,7 @@ export function CommitGrid({ calendar }: CommitGridProps) {
     image.onload = () => {
       if (disposed) return;
       photo = image;
+      photoShownAt = Math.max(performance.now(), startedAt + config.photo.fadeInDelayMs);
       rerender();
     };
     image.src = config.photo.src;

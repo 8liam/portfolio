@@ -4,6 +4,8 @@ import { cellKey } from "./commit-grid.hit";
 import type { CellNumber, CentreFrame, Rgb, RingLayout } from "./commit-grid.types";
 
 const easeOutQuart = (t: number): number => 1 - Math.pow(1 - t, 4);
+const easeInOutCubic = (t: number): number =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 export const hexToRgb = (hex: string): Rgb => [
   parseInt(hex.slice(1, 3), 16),
@@ -12,6 +14,15 @@ export const hexToRgb = (hex: string): Rgb => [
 ];
 
 const LEVEL_RGB: readonly Rgb[] = config.palette.levels.map(hexToRgb);
+/** cells ripple in from the ground so the ring never pops in all at once */
+const GROUND_RGB: Rgb = hexToRgb(config.palette.ground);
+
+/** portrait opacity, eased in from the moment it may show */
+export function photoAlphaAt(now: number, shownAt: number | null): number {
+  if (shownAt === null) return 0;
+  const t = Math.min(1, Math.max(0, (now - shownAt) / config.photo.fadeInMs));
+  return easeInOutCubic(t);
+}
 
 export type DrawCell = {
   /** ISO date, empty for padding cells that fall outside the window */
@@ -31,6 +42,8 @@ export type DrawOverlay = {
   centre: CentreFrame<DrawCell> | null;
   fontFamily: string;
   photo: CanvasImageSource | null;
+  /** 0..1, the portrait's intro fade */
+  photoAlpha: number;
 };
 
 /** annular-sector outline of one cell, as the current path */
@@ -66,7 +79,7 @@ export function drawGrid(
   overlay: DrawOverlay,
 ): void {
   const { width, height, cx, cy, trackHeight } = layout;
-  const { numbers, cellsByKey, centre, fontFamily, photo } = overlay;
+  const { numbers, cellsByKey, centre, fontFamily, photo, photoAlpha } = overlay;
   ctx.fillStyle = config.palette.ground;
   ctx.fillRect(0, 0, width, height);
 
@@ -88,7 +101,7 @@ export function drawGrid(
     const glow =
       cell.level > 0 ? Math.sin(Math.PI * progress) * config.ripple.glow : 0;
     const channel = (k: 0 | 1 | 2): number => {
-      const mixed = empty[k] + (target[k] - empty[k]) * eased;
+      const mixed = GROUND_RGB[k] + (target[k] - GROUND_RGB[k]) * eased;
       return Math.round(mixed + (255 - mixed) * glow);
     };
     ctx.fillStyle = `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`;
@@ -96,9 +109,10 @@ export function drawGrid(
     ctx.fill();
   }
 
-  if (photo !== null) {
+  if (photo !== null && photoAlpha > 0) {
     const photoRadius = layout.innerRadius * (1 - config.photo.gapRatio);
     ctx.save();
+    ctx.globalAlpha = photoAlpha;
     ctx.beginPath();
     ctx.arc(cx, cy, photoRadius, 0, 2 * Math.PI);
     ctx.clip();

@@ -40,6 +40,9 @@ export const COMMIT_GRID_CONFIG = {
   photo: {
     src: "/headshot-halftone.webp",
     preloadAs: "image",
+    /** portrait fade-in once loaded, and the earliest it may start after mount */
+    fadeInMs: 900,
+    fadeInDelayMs: 250,
     /** gap between photo edge and inner track, as a share of the inner radius */
     gapRatio: 0.035,
   },
