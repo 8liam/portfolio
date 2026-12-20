@@ -44,14 +44,16 @@
     },
     {
       "id": 4,
-      "name": "openstudio",
+      "name": "FeatherDAW",
       "tagline": "Open-source music workstation",
       "description": "A desktop DAW for making beats and songs from patterns, on macOS, Windows and Linux. Program drums in a channel rack, write melodies in a piano roll, arrange them in a playlist and mix on 32 inserts. Hosts CLAP, VST3 and AU plugins, exports to WAV, and can be controlled by an AI client over MCP. Currently in alpha.",
       "languages": [
         "Rust"
       ],
-      "githubURL": "https://github.com/8liam/openstudio",
-      "githubURLTitle": "View Source Code"
+      "githubURL": "https://github.com/8liam/featherdaw",
+      "githubURLTitle": "View Source Code",
+      "url": "https://featherdaw.unsurf.sh",
+      "urlTitle": "Website"
     }
   ]
 }
